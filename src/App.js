@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import "./App.css"; // Optional: Add your styling here
+import "./App.css";
 
 function App() {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -10,15 +10,17 @@ function App() {
     dob: "",
   });
 
-  // Close modal if clicked outside
   useEffect(() => {
     const handleClickOutside = (event) => {
-      if (isModalOpen && event.target.className === "modal") {
+      if (
+        isModalOpen &&
+        event.target.classList.contains("modal") &&
+        !event.target.closest(".modal-content")
+      ) {
         setIsModalOpen(false);
         resetForm();
       }
     };
-
     window.addEventListener("click", handleClickOutside);
     return () => window.removeEventListener("click", handleClickOutside);
   }, [isModalOpen]);
@@ -34,10 +36,9 @@ function App() {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-
     const { username, email, phone, dob } = formData;
 
-    // Check for empty fields
+    // Check empty fields first
     if (!username || !email || !phone || !dob) {
       alert("Please fill all the fields.");
       return;
@@ -49,22 +50,18 @@ function App() {
       return;
     }
 
-    // Phone number validation (10 digits)
-    const phoneDigits = phone.replace(/\D/g, ""); // Remove non-numeric chars
-    if (phoneDigits.length !== 10) {
+    // Phone validation
+    if (!/^\d{10}$/.test(phone)) {
       alert("Invalid phone number. Please enter a 10-digit phone number.");
       return;
     }
 
-    // DOB validation (future date not allowed)
-    const dobDate = new Date(dob);
-    const today = new Date();
-    if (dobDate > today) {
-      alert("Invalid Date of Birth. Please select a valid date.");
+    // DOB validation
+    if (new Date(dob) > new Date()) {
+      alert("Invalid date of birth. Please select a valid date.");
       return;
     }
 
-    // If all validations pass
     setIsModalOpen(false);
     resetForm();
   };
