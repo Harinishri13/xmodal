@@ -9,20 +9,17 @@ function App() {
     phone: "",
     dob: "",
   });
-  const [errorMessage, setErrorMessage] = useState(""); // For inline message
+  const [errorMessage, setErrorMessage] = useState(""); // For inline "required fields"
 
   useEffect(() => {
     const handleClickOutside = (event) => {
-      if (
-        isModalOpen &&
-        event.target.classList.contains("modal") &&
-        !event.target.closest(".modal-content")
-      ) {
+      // Close modal if clicked on overlay
+      if (isModalOpen && event.target.classList.contains("modal")) {
         setIsModalOpen(false);
         resetForm();
-        setErrorMessage("");
       }
     };
+
     window.addEventListener("click", handleClickOutside);
     return () => window.removeEventListener("click", handleClickOutside);
   }, [isModalOpen]);
@@ -42,7 +39,7 @@ function App() {
     e.preventDefault();
     const { username, email, phone, dob } = formData;
 
-    // Check for empty fields first
+    // Inline required fields validation
     if (!username || !email || !phone || !dob) {
       setErrorMessage("Please fill all the fields.");
       return;
@@ -54,7 +51,7 @@ function App() {
       return;
     }
 
-    // Phone validation
+    // Phone number validation
     if (!/^\d{10}$/.test(phone)) {
       alert("Invalid phone number. Please enter a 10-digit phone number.");
       return;
@@ -122,10 +119,8 @@ function App() {
                 />
               </div>
 
-              {/* Inline informational message */}
-              {errorMessage && (
-                <p style={{ color: "red", marginTop: "5px" }}>{errorMessage}</p>
-              )}
+              {/* Inline required fields message */}
+              {errorMessage && <p className="error-message">{errorMessage}</p>}
 
               <button type="submit" className="submit-button">
                 Submit
