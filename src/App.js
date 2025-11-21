@@ -9,6 +9,7 @@ function App() {
     phone: "",
     dob: "",
   });
+  const [errorMessage, setErrorMessage] = useState(""); // For inline message
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -19,6 +20,7 @@ function App() {
       ) {
         setIsModalOpen(false);
         resetForm();
+        setErrorMessage("");
       }
     };
     window.addEventListener("click", handleClickOutside);
@@ -27,20 +29,22 @@ function App() {
 
   const resetForm = () => {
     setFormData({ username: "", email: "", phone: "", dob: "" });
+    setErrorMessage("");
   };
 
   const handleChange = (e) => {
     const { id, value } = e.target;
     setFormData((prev) => ({ ...prev, [id]: value }));
+    setErrorMessage(""); // Clear message when user types
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
     const { username, email, phone, dob } = formData;
 
-    // Check empty fields first
+    // Check for empty fields first
     if (!username || !email || !phone || !dob) {
-      alert("Please fill all the fields.");
+      setErrorMessage("Please fill all the fields.");
       return;
     }
 
@@ -62,6 +66,7 @@ function App() {
       return;
     }
 
+    // All validations passed
     setIsModalOpen(false);
     resetForm();
   };
@@ -116,6 +121,11 @@ function App() {
                   onChange={handleChange}
                 />
               </div>
+
+              {/* Inline informational message */}
+              {errorMessage && (
+                <p style={{ color: "red", marginTop: "5px" }}>{errorMessage}</p>
+              )}
 
               <button type="submit" className="submit-button">
                 Submit
